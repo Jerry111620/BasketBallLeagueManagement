@@ -34,7 +34,7 @@ export async function GET(req: Request) {
   try {
     const token = buildRtcToken(channel, uid, role);
     return NextResponse.json({
-      appId: process.env.NEXT_PUBLIC_AGORA_APP_ID,
+      appId: process.env.AGORA_APP_ID,
       channel,
       token,
       uid,

@@ -208,6 +208,7 @@ export function StreamHost({
       const res = await fetch(`/api/agora/token?matchId=${matchId}`);
       if (!res.ok) throw new Error("Token request failed");
       const { appId, channel, token, uid, role } = await res.json();
+      if (!appId) throw new Error("Streaming isn't configured (missing Agora app ID)");
       if (role !== "publisher") throw new Error("Not authorized to broadcast");
 
       const AgoraRTC = (await import("agora-rtc-sdk-ng")).default;
