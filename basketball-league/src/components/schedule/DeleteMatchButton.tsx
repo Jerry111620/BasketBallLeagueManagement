@@ -10,19 +10,22 @@ export function DeleteMatchButton({
   label = "Delete",
   matchup,
   redirectTo,
+  ended = false,
 }: {
   matchId: number;
   label?: string;
   matchup?: string;
   redirectTo?: string;
+  ended?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   async function handle() {
-    const confirmText = matchup
-      ? `Delete this match (${matchup})? Brackets will update accordingly.`
-      : "Delete this match? Brackets will update accordingly.";
+    const what = matchup ? `this match (${matchup})` : "this match";
+    const confirmText = ended
+      ? `Delete ${what}? It has ended — its result will be removed from the standings. This can't be undone.`
+      : `Delete ${what}? Brackets will update accordingly.`;
     if (!confirm(confirmText)) return;
     setBusy(true);
     const res = await fetch(`/api/matches/${matchId}`, { method: "DELETE" });

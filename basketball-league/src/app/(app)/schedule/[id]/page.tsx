@@ -120,20 +120,21 @@ export default async function MatchDetail({
         <Card className="p-6 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold">Schedule</h2>
-            {m.status !== "ended" && (
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
+              {m.status !== "ended" && (
                 <ScheduleEditDialog
                   matchId={m.id}
                   initialScheduledAt={m.scheduledAt}
                   initialVenue={m.venue ?? ""}
                 />
-                <DeleteMatchButton
-                  matchId={m.id}
-                  matchup={`${home?.name ?? "TBD"} vs ${away?.name ?? "TBD"}`}
-                  redirectTo="/schedule"
-                />
-              </div>
-            )}
+              )}
+              <DeleteMatchButton
+                matchId={m.id}
+                matchup={`${home?.name ?? "TBD"} vs ${away?.name ?? "TBD"}`}
+                redirectTo="/schedule"
+                ended={m.status === "ended"}
+              />
+            </div>
           </div>
           <p className="text-sm text-muted-foreground">
             {m.scheduledAt

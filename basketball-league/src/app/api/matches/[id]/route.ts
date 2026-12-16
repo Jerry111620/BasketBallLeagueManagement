@@ -104,9 +104,6 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
 
   const existing = await db.query.matches.findFirst({ where: eq(matches.id, idNum) });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (existing.status === "ended") {
-    return NextResponse.json({ error: "Ended matches can't be deleted." }, { status: 409 });
-  }
   try { await assertSeasonEditable(existing.seasonId); }
   catch (e) { if (e instanceof SeasonLockedError) return NextResponse.json({ error: e.message }, { status: 409 }); throw e; }
 

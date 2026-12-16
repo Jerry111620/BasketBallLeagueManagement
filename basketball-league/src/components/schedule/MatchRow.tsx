@@ -2,18 +2,18 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import type { Match, Team } from "@/db/schema";
 import { effectiveMatchStatus, statusLabel } from "@/lib/match-status";
-import { DeleteMatchButton } from "@/components/schedule/DeleteMatchButton";
 
 export function MatchRow({
   m,
   teamById,
   linkPrefix = "/schedule",
-  canDelete = false,
+  select,
 }: {
   m: Match;
   teamById: Map<number, Team>;
   linkPrefix?: string;
-  canDelete?: boolean;
+  // When set, the row shows a leading checkbox and clicking the row toggles it.
+  select?: { checked: boolean; onToggle: () => void };
 }) {
   const home = m.homeTeamId !== null ? teamById.get(m.homeTeamId) : undefined;
   const away = m.awayTeamId !== null ? teamById.get(m.awayTeamId) : undefined;
@@ -29,7 +29,22 @@ export function MatchRow({
           : "outline";
   const showScore = status === "live" || status === "ended" || status === "started";
   return (
-    <tr className="border-b hover:bg-muted/50">
+    <tr
+      className={`border-b hover:bg-muted/50 ${select ? "cursor-pointer" : ""} ${select?.checked ? "bg-primary/5" : ""}`}
+      onClick={select?.onToggle}
+    >
+      {select && (
+        <td className="w-10 p-3">
+          <input
+            type="checkbox"
+            aria-label={`Select ${home?.name ?? "TBD"} vs ${away?.name ?? "TBD"}`}
+            className="size-4 accent-primary cursor-pointer"
+            checked={select.checked}
+            onChange={select.onToggle}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </td>
+      )}
       <td className="p-3 text-sm">{date ? date.toLocaleDateString() : "—"}</td>
       <td className="p-3 text-sm">
         {date
@@ -47,17 +62,13 @@ export function MatchRow({
         {showScore ? `${m.homeScore} - ${m.awayScore}` : "—"}
       </td>
       <td className="p-3">
-        <div className="flex items-center justify-end gap-3">
-          <Link href={`${linkPrefix}/${m.id}`} className="text-primary hover:underline">
-            View
-          </Link>
-          {canDelete && m.status !== "ended" && (
-            <DeleteMatchButton
-              matchId={m.id}
-              matchup={`${home?.name ?? "TBD"} vs ${away?.name ?? "TBD"}`}
-            />
-          )}
-        </div>
+        <Link
+          href={`${linkPrefix}/${m.id}`}
+          className="text-primary hover:underline"
+          onClick={select ? (e) => e.stopPropagation() : undefined}
+        >
+          View
+        </Link>
       </td>
     </tr>
   );

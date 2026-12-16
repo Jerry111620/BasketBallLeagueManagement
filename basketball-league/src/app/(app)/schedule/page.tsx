@@ -5,9 +5,8 @@ import { db } from "@/db/client";
 import { teams, seasons, matches } from "@/db/schema";
 import { getSession } from "@/lib/session";
 import { loadScheduleView } from "@/lib/schedule-view";
-import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
-import { MatchRow } from "@/components/schedule/MatchRow";
+import { MatchTable } from "@/components/schedule/MatchTable";
 import { SchedulePagination } from "@/components/schedule/SchedulePagination";
 import { ScheduleDivisionControls } from "@/components/schedule/ScheduleDivisionControls";
 import { ScheduleBracketSection } from "@/components/schedule/ScheduleBracketSection";
@@ -111,34 +110,11 @@ export default async function SchedulePage({
         season={activeSeason?.name ?? null}
       />
 
-      <Card className="p-0 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[640px]">
-            <thead className="bg-muted text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="p-3">Date</th>
-                <th className="p-3">Time</th>
-                <th className="p-3">Matchup</th>
-                <th className="p-3">Venue</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Score</th>
-                <th className="p-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.matches.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-8 text-center text-sm text-muted-foreground">
-                    No matches yet.
-                  </td>
-                </tr>
-              ) : (
-                view.matches.map((m) => <MatchRow key={m.id} m={m} teamById={teamById} canDelete={session.role === "admin"} />)
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <MatchTable
+        matches={view.matches}
+        teams={allTeams}
+        canRemove={session.role === "admin"}
+      />
 
       <SchedulePagination page={view.page} totalPages={view.totalPages} basePath="/schedule" query={pageQuery} />
 
@@ -153,26 +129,7 @@ export default async function SchedulePage({
               </p>
             </div>
           </div>
-          <Card className="p-0 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left min-w-[640px]">
-                <thead className="bg-muted text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="p-3">Date</th>
-                    <th className="p-3">Time</th>
-                    <th className="p-3">Matchup</th>
-                    <th className="p-3">Venue</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Score</th>
-                    <th className="p-3"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unscheduled.map((m) => <MatchRow key={m.id} m={m} teamById={teamById} canDelete={session.role === "admin"} />)}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+          <MatchTable matches={unscheduled} teams={allTeams} canRemove />
         </div>
       )}
     </div>
