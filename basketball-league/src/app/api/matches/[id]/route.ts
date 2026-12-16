@@ -100,6 +100,16 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
   catch (e) { if (e instanceof ForbiddenError) return NextResponse.json({ error: "Forbidden" }, { status: 403 }); throw e; }
   const { id } = await params;
   const idNum = Number(id);
+  if (!Number.isFinite(idNum)) return NextResponse.json({ error: "Bad id" }, { status: 400 });
+
+  const existing = await db.query.matches.findFirst({ where: eq(matches.id, idNum) });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (existing.status === "ended") {
+    return NextResponse.json({ error: "Ended matches can't be deleted." }, { status: 409 });
+  }
+  try { await assertSeasonEditable(existing.seasonId); }
+  catch (e) { if (e instanceof SeasonLockedError) return NextResponse.json({ error: e.message }, { status: 409 }); throw e; }
+
   await db.delete(matches).where(eq(matches.id, idNum));
   await logAudit(db, {
     actorId: session.userId, action: "match.delete",

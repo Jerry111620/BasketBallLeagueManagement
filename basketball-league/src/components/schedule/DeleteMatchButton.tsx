@@ -28,7 +28,8 @@ export function DeleteMatchButton({
     const res = await fetch(`/api/matches/${matchId}`, { method: "DELETE" });
     setBusy(false);
     if (!res.ok) {
-      toast.error("Delete failed");
+      const j = await res.json().catch(() => ({}));
+      toast.error(typeof j.error === "string" ? j.error : "Delete failed");
       return;
     }
     toast.success("Match deleted");

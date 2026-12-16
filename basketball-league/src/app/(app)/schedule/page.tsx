@@ -133,7 +133,7 @@ export default async function SchedulePage({
                   </td>
                 </tr>
               ) : (
-                view.matches.map((m) => <MatchRow key={m.id} m={m} teamById={teamById} />)
+                view.matches.map((m) => <MatchRow key={m.id} m={m} teamById={teamById} canDelete={session.role === "admin"} />)
               )}
             </tbody>
           </table>
@@ -168,7 +168,7 @@ export default async function SchedulePage({
                   </tr>
                 </thead>
                 <tbody>
-                  {unscheduled.map((m) => <MatchRow key={m.id} m={m} teamById={teamById} />)}
+                  {unscheduled.map((m) => <MatchRow key={m.id} m={m} teamById={teamById} canDelete={session.role === "admin"} />)}
                 </tbody>
               </table>
             </div>
